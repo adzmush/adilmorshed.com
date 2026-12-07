@@ -103,3 +103,9 @@ footer.simple .wrap{padding-top:32px;padding-bottom:32px;display:flex;flex-wrap:
 .contact .btn:not(.primary){transition:background-color .15s,border-color .15s,color .15s}
 .contact .btn:not(.primary):hover{background:var(--accent);border-color:var(--accent);color:#151515}
 .card .cover a{display:block;width:100%;height:100%}
+.shots{padding-bottom:72px;display:flex;flex-direction:column;gap:20px}
+.shots h2{font-size:clamp(44px,5vw,64px);line-height:.95}
+.shots img{display:block;width:100%;height:auto;border-radius:20px;border:1px solid var(--card)}
+.shots-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.shots-grid img{border-radius:16px}
+.shots a{display:block}
