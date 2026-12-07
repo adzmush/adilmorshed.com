@@ -102,3 +102,4 @@ footer.simple .wrap{padding-top:32px;padding-bottom:32px;display:flex;flex-wrap:
 @media (max-width:600px){.hello{padding:24px}.info .box,.app-cols .box,.app-note .box{padding:24px}}
 .contact .btn:not(.primary){transition:background-color .15s,border-color .15s,color .15s}
 .contact .btn:not(.primary):hover{background:var(--accent);border-color:var(--accent);color:#151515}
+.card .cover a{display:block;width:100%;height:100%}
