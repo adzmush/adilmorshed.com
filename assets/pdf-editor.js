@@ -778,6 +778,7 @@ function setTool(tool) {
   finishEditing();
   S.tool = tool;
   $$('.pe-tools > button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === tool)));
+  $$('.pe-menu [data-tool]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === tool)));
   const inMenu = ['rect', 'ellipse', 'line', 'arrow', 'check', 'cross', 'date'].includes(tool);
   $('.pe-more-btn').classList.toggle('active', inMenu);
   $('.pe-menu').hidden = true; $('.pe-more-btn').setAttribute('aria-expanded', 'false');
@@ -797,8 +798,23 @@ function kindOf(x) {
 }
 
 /* ---------- properties bar ---------- */
+function myColors() { try { return JSON.parse(localStorage.getItem('pe-colors') || '[]'); } catch (e) { return MYCOL_MEM; } }
+const MYCOL_MEM = [];
+function setMyColors(a) { a = a.slice(0, 12); MYCOL_MEM.splice(0, MYCOL_MEM.length, ...a); try { localStorage.setItem('pe-colors', JSON.stringify(a)); } catch (e) { /* storage blocked */ } }
+function addMyColor(c) { c = c.toLowerCase(); if (SWATCHES.includes(c) || HL_SWATCHES.includes(c)) return; const a = myColors().filter((x) => x !== c); a.unshift(c); setMyColors(a); }
+function normHex(v) {
+  v = String(v || '').trim().replace(/^#/, '');
+  if (/^[0-9a-f]{3}$/i.test(v)) v = v.split('').map((x) => x + x).join('');
+  return /^[0-9a-f]{6}$/i.test(v) ? '#' + v.toLowerCase() : null;
+}
 function swatchHtml(prop, cur, list = SWATCHES) {
-  return `<span class="sw">${list.map((c) => `<button type="button" data-set="${prop}" data-val="${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${String((cur || '').toLowerCase() === c)}"></button>`).join('')}</span>`;
+  cur = (cur || '').toLowerCase();
+  const sw = (c, mine) => `<button type="button" data-set="${prop}" data-val="${c}" style="background:${c}" class="${mine ? 'mine' : ''}" title="${c.toUpperCase()}" aria-label="Colour ${c}" aria-pressed="${String(cur === c)}">${mine ? '<span class="x" data-rm="' + c + '" title="Remove this colour">×</span>' : ''}</button>`;
+  const mine = myColors();
+  return `<span class="sw">${list.map((c) => sw(c)).join('')}</span>`
+    + (mine.length ? `<span class="sw mycol" title="Your colours">${mine.map((c) => sw(c, true)).join('')}</span>` : '')
+    + `<label class="addcol" title="Add your own colour">+<input type="color" data-addcol="${prop}" value="${cur || '#000000'}" aria-label="Pick your own colour"></label>`
+    + `<input type="text" class="hex" data-hex="${prop}" value="${cur.toUpperCase()}" maxlength="7" spellcheck="false" aria-label="Colour code" title="Type a colour code, e.g. #F26A1B">`;
 }
 function renderProps() {
   const bar = $('#pe-props');
@@ -826,19 +842,19 @@ function renderProps() {
     h += `<label>Size <input type="number" data-prop="size" min="4" max="300" step="0.5" value="${v.size}"></label>`;
     h += `<button type="button" class="tog" data-prop="bold" aria-pressed="${!!v.bold}" title="Bold"><b>B</b></button>`;
     h += `<button type="button" class="tog" data-prop="italic" aria-pressed="${!!v.italic}" title="Italic"><i>I</i></button>`;
-    h += `<span class="grp"><input type="color" data-prop="color" value="${v.color}" title="Text colour">${swatchHtml('color', v.color)}</span>`;
+    h += `<span class="grp">${swatchHtml('color', v.color)}</span>`;
     if (o && o.cover) h += `<span class="grp"><label title="Colour of the box that hides the original text">Background <input type="color" data-prop="coverColor" value="${o.cover.color}"></label></span>`;
   } else if (kind === 'draw' || kind === 'line' || kind === 'mark') {
-    h += `<input type="color" data-prop="color" value="${v.color}" title="Colour">${swatchHtml('color', v.color)}`;
+    h += swatchHtml('color', v.color);
     h += `<label class="grp">Thickness <input type="range" data-prop="width" min="0.5" max="16" step="0.5" value="${v.width}"></label>`;
   } else if (kind === 'shape') {
-    h += `<label>Line <input type="color" data-prop="color" value="${v.color}"></label>${swatchHtml('color', v.color)}`;
+    h += `<span>Line</span>${swatchHtml('color', v.color)}`;
     h += `<label class="grp">Thickness <input type="range" data-prop="width" min="0" max="16" step="0.5" value="${v.width}"></label>`;
     h += `<span class="grp"><button type="button" class="tog" data-prop="fillOn" aria-pressed="${!!v.fill}">Fill</button><input type="color" data-prop="fill" value="${v.fill || '#ffffff'}" title="Fill colour"></span>`;
   } else if (kind === 'highlight') {
-    h += `<input type="color" data-prop="color" value="${v.color}">${swatchHtml('color', v.color, HL_SWATCHES)}`;
+    h += swatchHtml('color', v.color, HL_SWATCHES);
   } else if (kind === 'whiteout') {
-    h += `<label>Colour <input type="color" data-prop="color" value="${v.color}"></label>${swatchHtml('color', v.color, ['#ffffff', '#f5f5f5', '#fffbea', '#111111'])}`;
+    h += `<span>Colour</span>${swatchHtml('color', v.color, ['#ffffff', '#f5f5f5', '#fffbea', '#111111'])}`;
   }
   if (['text', 'draw', 'shape', 'line', 'mark', 'highlight', 'image', 'signature'].includes(kind)) {
     h += `<label class="grp">Opacity <input type="range" data-prop="opacity" min="0.1" max="1" step="0.05" value="${v.opacity ?? 1}"></label>`;
@@ -868,17 +884,32 @@ function initProps() {
   const bar = $('#pe-props');
   bar.addEventListener('pointerdown', (e) => { if (S.editing && e.target.closest('button')) e.preventDefault(); }, true);
   bar.addEventListener('input', (e) => {
-    const t = e.target; const prop = t.dataset.prop; if (!prop) return;
+    const t = e.target;
+    if (t.dataset.addcol) { if (S.sel && !propSnap) propSnap = snapshot(); applyProp(t.dataset.addcol, t.value); return; }
+    if (t.dataset.hex) { t.classList.toggle('bad', !normHex(t.value) && t.value.trim().length > 0); return; }
+    const prop = t.dataset.prop; if (!prop) return;
     if (S.sel && !propSnap) propSnap = snapshot();
     let val = t.value; if (t.type === 'number' || t.type === 'range') val = parseFloat(val); if (Number.isNaN(val)) return;
     applyProp(prop, val);
   });
   bar.addEventListener('change', (e) => {
-    const t = e.target; const prop = t.dataset.prop; if (!prop) return;
+    const t = e.target;
+    if (t.dataset.addcol || t.dataset.hex) {
+      const prop = t.dataset.addcol || t.dataset.hex; const c = normHex(t.value);
+      if (!c) { t.classList.add('bad'); return; }
+      if (S.sel && !propSnap) propSnap = snapshot();
+      applyProp(prop, c); addMyColor(c);
+      if (propSnap) { pushHistory(propSnap); propSnap = null; }
+      renderProps(); return;
+    }
+    const prop = t.dataset.prop; if (!prop) return;
     if (t.tagName === 'SELECT') { if (S.sel && !propSnap) propSnap = snapshot(); applyProp(prop, t.value); }
     if (propSnap) { pushHistory(propSnap); propSnap = null; }
   });
+  bar.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.hex) { e.preventDefault(); e.target.dispatchEvent(new Event('change', { bubbles: true })); } e.stopPropagation(); });
   bar.addEventListener('click', (e) => {
+    const rm = e.target.closest('[data-rm]');
+    if (rm) { e.stopPropagation(); setMyColors(myColors().filter((x) => x !== rm.dataset.rm)); renderProps(); return; }
     const b = e.target.closest('button'); if (!b) return;
     const o = S.sel && objById(S.sel);
     if (b.dataset.prop) {
@@ -974,7 +1005,8 @@ function openSig() {
   finishEditing();
   const m = $('#pe-sig'); m.hidden = false;
   renderSaved(); sigTab('draw'); clearSigCanvas();
-  $('#pe-sig-colors').innerHTML = SIG_COLORS.map((c) => `<button type="button" data-c="${c}" style="background:${c}" aria-label="Ink colour" aria-pressed="${c === SIG.color}"></button>`).join('');
+  $('#pe-sig-colors').innerHTML = SIG_COLORS.map((c) => `<button type="button" data-c="${c}" style="background:${c}" aria-label="Ink colour" aria-pressed="${c === SIG.color}"></button>`).join('')
+    + `<label class="addcol" title="Pick your own ink colour" ${SIG_COLORS.includes(SIG.color) ? '' : `style="background:${SIG.color};border-style:solid"`}>+<input type="color" id="pe-sig-own" value="${SIG.color}" aria-label="Pick your own ink colour"></label>`;
   renderTypeFonts();
   setTimeout(() => $('#pe-sig .pe-tabs button').focus(), 30);
 }
@@ -1016,6 +1048,12 @@ function initSig() {
   $('#pe-sig-colors').addEventListener('click', (e) => {
     const b = e.target.closest('[data-c]'); if (!b) return; SIG.color = b.dataset.c;
     $$('#pe-sig-colors button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    redrawSig(); renderTypeFonts();
+  });
+  $('#pe-sig-colors').addEventListener('input', (e) => {
+    if (e.target.id !== 'pe-sig-own') return; SIG.color = e.target.value;
+    $$('#pe-sig-colors button').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+    const l = e.target.parentElement; l.style.background = SIG.color; l.style.borderStyle = 'solid';
     redrawSig(); renderTypeFonts();
   });
   $('#pe-sig-clear').addEventListener('click', clearSigCanvas);
@@ -1263,7 +1301,17 @@ function init() {
   });
   $$('.pe-tools [data-tool], .pe-menu [data-tool]').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
   const more = $('.pe-more-btn'); const menu = $('.pe-menu');
-  more.addEventListener('click', (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; more.setAttribute('aria-expanded', String(!menu.hidden)); });
+  more.addEventListener('click', (e) => {
+    e.stopPropagation(); menu.hidden = !menu.hidden; more.setAttribute('aria-expanded', String(!menu.hidden));
+    if (!menu.hidden) {
+      const r = more.getBoundingClientRect(); const narrow = window.innerWidth <= 760;
+      const mh = menu.offsetHeight, mw = menu.offsetWidth;
+      let left = narrow ? r.left : r.right + 8, top = narrow ? r.bottom + 6 : r.top;
+      left = Math.max(8, Math.min(left, window.innerWidth - mw - 8)); top = Math.max(8, Math.min(top, window.innerHeight - mh - 8));
+      menu.style.left = left + 'px'; menu.style.top = top + 'px';
+    }
+  });
+  $('#pe-scroll').addEventListener('scroll', () => { if (!menu.hidden) { menu.hidden = true; more.setAttribute('aria-expanded', 'false'); } }, { passive: true });
   document.addEventListener('click', (e) => { if (!menu.hidden && !e.target.closest('.pe-more')) { menu.hidden = true; more.setAttribute('aria-expanded', 'false'); } });
   $('#pe-undo').addEventListener('click', undo);
   $('#pe-redo').addEventListener('click', redo);
