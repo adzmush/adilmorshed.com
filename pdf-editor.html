@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Free PDF Editor — edit text, sign and add images | Adz Mush</title>
 <meta name="description" content="Free online PDF editor. Edit existing text, add text, images and signatures, draw, highlight, fill forms and rearrange pages. Your file never leaves your device.">
 <meta property="og:title" content="Free PDF Editor — edit text, sign and add images">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Caveat:wght@600&family=Dancing+Script:wght@600&family=Great+Vibes&family=Sacramento&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css">
-<link rel="stylesheet" href="assets/pdf-editor.css?v=2">
+<link rel="stylesheet" href="assets/pdf-editor.css?v=3">
 <link rel="canonical" href="https://adilmorshed.com/pdf-editor.html">
 <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="192x192">
 <link rel="icon" href="/assets/favicon-48.png" type="image/png" sizes="48x48">
@@ -51,6 +51,7 @@
 <div class="pe-editor" id="pe-editor" hidden>
 <div class="pe-bar" id="pe-bar">
 <div class="pe-actions">
+<button type="button" id="pe-close" class="pe-close" title="Close this PDF" aria-label="Close this PDF"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <button type="button" id="pe-undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
 <button type="button" id="pe-redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
 <span class="pe-sep"></span>
@@ -59,9 +60,9 @@
 <button type="button" id="pe-zoom-in" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M21 21l-5-5"/></svg></button>
 </div>
 <div class="pe-actions">
-<button type="button" id="pe-forms" class="pe-text-btn" title="Fill in form fields" hidden>Form fields <b id="pe-forms-count"></b></button>
-<button type="button" id="pe-open" class="pe-text-btn" title="Open another PDF">Open</button>
-<button type="button" id="pe-download" class="pe-download"><svg viewBox="0 0 24 24"><path d="M12 4v12"/><path d="M6 11l6 6 6-6"/><path d="M4 20h16"/></svg>Download PDF</button>
+<button type="button" id="pe-forms" class="pe-text-btn" title="Fill in form fields" hidden><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg><span class="lbl">Form fields</span><b id="pe-forms-count"></b></button>
+<button type="button" id="pe-open" class="pe-text-btn" title="Open another PDF" aria-label="Open another PDF"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">Open</span></button>
+<button type="button" id="pe-download" class="pe-download"><svg viewBox="0 0 24 24"><path d="M12 4v12"/><path d="M6 11l6 6 6-6"/><path d="M4 20h16"/></svg><span class="lbl-long">Download PDF</span><span class="lbl-short">Save</span></button>
 </div>
 </div>
 
@@ -170,6 +171,6 @@
 </div>
 </footer>
 <script src="assets/vendor/pdf-lib.min.js"></script>
-<script type="module" src="assets/pdf-editor.js?v=2"></script>
+<script type="module" src="assets/pdf-editor.js?v=3"></script>
 </body>
 </html>

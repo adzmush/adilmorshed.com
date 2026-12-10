@@ -118,11 +118,12 @@ async function loadBytes(bytes, name) {
   }
   readForms(lib);
   $('#pe-start').hidden = true; $('#pe-editor').hidden = false;
+  document.body.classList.add('pe-active');
   setTool('select');
   S.zoom = fitZoom();
   buildPages();
   updateUndoButtons(); renderProps();
-  $('#pe-app').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (window.innerWidth > 760) $('#pe-app').scrollIntoView({ behavior: 'smooth', block: 'start' });
   $('#pe-scroll').scrollTop = 0;
 }
 
@@ -177,7 +178,7 @@ function renderFields() {
 
 /* ---------- layout ---------- */
 function fitZoom() {
-  const avail = $('#pe-scroll').clientWidth - 40;
+  const avail = $('#pe-scroll').clientWidth - (window.innerWidth <= 760 ? 18 : 40);
   const maxW = Math.max(...S.pages.map((p) => p.w));
   return clamp(avail / maxW, 0.25, 1.6);
 }
@@ -226,7 +227,7 @@ function buildPages() {
     r.head.innerHTML = `<span>Page ${i + 1} of ${n}${p.src == null ? ' · blank' : ''}</span><div class="btns">
 <button type="button" data-pa="up" title="Move page up" aria-label="Move page ${i + 1} up" ${i === 0 ? 'disabled' : ''}>${ICON.up}</button>
 <button type="button" data-pa="down" title="Move page down" aria-label="Move page ${i + 1} down" ${i === n - 1 ? 'disabled' : ''}>${ICON.down}</button>
-<button type="button" data-pa="blank" title="Add a blank page after this one">${ICON.add}Blank page</button>
+<button type="button" data-pa="blank" title="Add a blank page after this one">${ICON.add}<span class="lbl">Blank page</span></button>
 <button type="button" data-pa="delete" title="Delete this page" aria-label="Delete page ${i + 1}" ${n === 1 ? 'disabled' : ''}>${ICON.del}</button></div>`;
     r.head.onclick = (e) => { const b = e.target.closest('[data-pa]'); if (b && !b.disabled) pageAction(p.id, b.dataset.pa); };
     r.wrap.style.width = Math.round(p.w * S.zoom) + 'px';
@@ -453,6 +454,7 @@ function makeEditable(el, o) {
   });
   el.addEventListener('blur', () => { setTimeout(() => { if (el.isConnected && S.editing === o.id && document.activeElement !== el) { finishEditing(); renderProps(); } }, 0); });
   el.focus({ preventScroll: true });
+  if (window.matchMedia('(pointer:coarse)').matches) setTimeout(() => { if (el.isConnected) el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' }); }, 350);
   if (!o.text) return;
   requestAnimationFrame(() => {
     if (document.activeElement !== el) el.focus({ preventScroll: true });
@@ -610,6 +612,7 @@ function onDbl(e, pageId) {
 
 function onDown(e, pageId) {
   if (e.button !== undefined && e.button !== 0) return;
+  if ((e.pointerType === 'touch' && !e.isPrimary) || S.gesture) { abortDrags(); return; }
   const t = e.target;
   if (S.editing) {
     const ed = objById(S.editing);
@@ -659,10 +662,15 @@ function onDown(e, pageId) {
   if (['rect', 'ellipse', 'highlight', 'whiteout', 'line', 'arrow'].includes(tool)) { startShape(e, pageId, pt, tool); }
 }
 
-function dragLoop(e, onMove, onUp) {
+const DRAGS = new Set();
+function abortDrags() { for (const a of Array.from(DRAGS)) a(); }
+function dragLoop(e, onMove, onUp, onCancel) {
   const id = e.pointerId;
+  const stop = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); DRAGS.delete(abort); };
+  const abort = () => { stop(); if (onCancel) onCancel(); };
   const mv = (ev) => { if (ev.pointerId !== id) return; ev.preventDefault(); onMove(ev); };
-  const up = (ev) => { if (ev.pointerId !== id) return; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); onUp(ev); };
+  const up = (ev) => { if (ev.pointerId !== id) return; stop(); onUp(ev); };
+  DRAGS.add(abort);
   window.addEventListener('pointermove', mv, { passive: false });
   window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
 }
@@ -679,7 +687,7 @@ function startMove(e, o, pt0, onClick) {
   }, () => {
     if (moved) { pushHistory(snap); renderProps(); }
     else if (onClick) onClick();
-  });
+  }, () => { if (moved) restore(snap); });
 }
 
 function startResize(e, o, h, pt0) {
@@ -712,7 +720,7 @@ function startResize(e, o, h, pt0) {
       Object.assign(o, { x, y, w, h: hh });
     }
     renderLayer(o.pageId);
-  }, () => { if (moved) { pushHistory(snap); renderProps(); } });
+  }, () => { if (moved) { pushHistory(snap); renderProps(); } }, () => { if (moved) restore(snap); });
 }
 
 function startDraw(e, pageId, pt) {
@@ -732,7 +740,7 @@ function startDraw(e, pageId, pt) {
   }, () => {
     if (o.pts.length === 1) o.pts.push([o.pts[0][0] + 0.1, o.pts[0][1] + 0.1]);
     pushHistory(snap); renderLayer(pageId);
-  });
+  }, () => { S.objects = S.objects.filter((x) => x !== o); renderLayer(pageId); });
 }
 
 function startShape(e, pageId, pt, tool) {
@@ -768,7 +776,7 @@ function startShape(e, pageId, pt, tool) {
     S.sel = o.id;
     if (!['highlight', 'whiteout'].includes(tool)) setTool('select');
     else { renderLayer(pageId); renderProps(); }
-  });
+  }, () => { S.objects = S.objects.filter((x) => x !== o); renderLayer(pageId); });
 }
 
 /* ---------- tools ---------- */
@@ -777,7 +785,8 @@ function setTool(tool) {
   if (tool === 'signature') { openSig(); return; }
   finishEditing();
   S.tool = tool;
-  $$('.pe-tools > button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === tool)));
+  $$('.pe-tools > button').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.tool === tool)); if (b.dataset.tool === tool && window.innerWidth <= 760) b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); });
+  if (S.railFade) setTimeout(S.railFade, 60);
   $$('.pe-menu [data-tool]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === tool)));
   const inMenu = ['rect', 'ellipse', 'line', 'arrow', 'check', 'cross', 'date'].includes(tool);
   $('.pe-more-btn').classList.toggle('active', inMenu);
@@ -1275,6 +1284,37 @@ async function download() {
 window.__peBuildPdf = buildPdf;
 window.__peState = S;
 
+/* ---------- touch: pinch to zoom, two-finger scroll ---------- */
+function initGestures() {
+  const sc = $('#pe-scroll'); const pages = $('#pe-pages'); let g = null;
+  const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const mid = (t) => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
+  sc.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 2 || !S.pdf) return;
+    e.preventDefault(); S.gesture = true; abortDrags();
+    const m = mid(e.touches); const r = sc.getBoundingClientRect(); const pr = pages.getBoundingClientRect();
+    g = { d0: dist(e.touches), m0: m, last: m, z0: S.zoom, f: 1, ox: sc.scrollLeft + m.x - r.left, oy: sc.scrollTop + m.y - r.top };
+    pages.classList.add('pinching'); pages.style.transformOrigin = `${m.x - pr.left}px ${m.y - pr.top}px`;
+  }, { passive: false });
+  sc.addEventListener('touchmove', (e) => {
+    if (!g || e.touches.length < 2) return;
+    e.preventDefault();
+    const m = mid(e.touches); g.f = clamp(dist(e.touches) / g.d0, 0.25 / g.z0, 4 / g.z0); g.last = m;
+    pages.style.transform = `translate(${m.x - g.m0.x}px, ${m.y - g.m0.y}px) scale(${g.f})`;
+  }, { passive: false });
+  const end = (e) => {
+    if (!g || e.touches.length >= 2) return;
+    const r = sc.getBoundingClientRect(); const { f, z0, ox, oy, last } = g; g = null;
+    pages.style.transform = ''; pages.classList.remove('pinching');
+    const nz = clamp(z0 * f, 0.25, 4); const k = nz / z0;
+    if (Math.abs(k - 1) > 0.02) { S.zoom = nz; finishEditing(); buildPages(); }
+    sc.scrollLeft = ox * (Math.abs(k - 1) > 0.02 ? k : 1) - (last.x - r.left);
+    sc.scrollTop = oy * (Math.abs(k - 1) > 0.02 ? k : 1) - (last.y - r.top);
+    setTimeout(() => { S.gesture = false; }, 80);
+  };
+  sc.addEventListener('touchend', end); sc.addEventListener('touchcancel', end);
+}
+
 /* ---------- wiring ---------- */
 function init() {
   const file = $('#pe-file');
@@ -1301,24 +1341,38 @@ function init() {
   });
   $$('.pe-tools [data-tool], .pe-menu [data-tool]').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
   const more = $('.pe-more-btn'); const menu = $('.pe-menu');
+  document.body.appendChild(menu);
   more.addEventListener('click', (e) => {
     e.stopPropagation(); menu.hidden = !menu.hidden; more.setAttribute('aria-expanded', String(!menu.hidden));
     if (!menu.hidden) {
       const r = more.getBoundingClientRect(); const narrow = window.innerWidth <= 760;
       const mh = menu.offsetHeight, mw = menu.offsetWidth;
-      let left = narrow ? r.left : r.right + 8, top = narrow ? r.bottom + 6 : r.top;
+      let left = narrow ? r.left : r.right + 8, top = narrow ? r.top - mh - 6 : r.top;
       left = Math.max(8, Math.min(left, window.innerWidth - mw - 8)); top = Math.max(8, Math.min(top, window.innerHeight - mh - 8));
       menu.style.left = left + 'px'; menu.style.top = top + 'px';
     }
   });
   $('#pe-scroll').addEventListener('scroll', () => { if (!menu.hidden) { menu.hidden = true; more.setAttribute('aria-expanded', 'false'); } }, { passive: true });
-  document.addEventListener('click', (e) => { if (!menu.hidden && !e.target.closest('.pe-more')) { menu.hidden = true; more.setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('click', (e) => { if (!menu.hidden && !e.target.closest('.pe-more') && !e.target.closest('.pe-menu')) { menu.hidden = true; more.setAttribute('aria-expanded', 'false'); } });
   $('#pe-undo').addEventListener('click', undo);
   $('#pe-redo').addEventListener('click', redo);
   $('#pe-zoom-in').addEventListener('click', () => setZoom(ZOOMS.find((z) => z > S.zoom + 0.001) || 4));
   $('#pe-zoom-out').addEventListener('click', () => setZoom([...ZOOMS].reverse().find((z) => z < S.zoom - 0.001) || 0.25));
   $('#pe-zoom-label').addEventListener('click', () => setZoom(fitZoom(), false));
   $('#pe-open').addEventListener('click', () => file.click());
+  let closeArmed = 0;
+  $('#pe-close').addEventListener('click', () => {
+    finishEditing();
+    if (S.dirty && Date.now() - closeArmed > 4000) { closeArmed = Date.now(); toast('You have unsaved changes. Tap × again to close without saving, or tap Save first.', 4000); return; }
+    closeArmed = 0; S.dirty = false;
+    $('#pe-editor').hidden = true; $('#pe-start').hidden = false; $('#pe-side').hidden = true;
+    document.body.classList.remove('pe-active');
+  });
+  initGestures();
+  const rail = $('.pe-rail');
+  const railFade = () => { rail.classList.toggle('more-right', rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4); rail.classList.toggle('more-left', rail.scrollLeft > 4); };
+  rail.addEventListener('scroll', railFade, { passive: true }); window.addEventListener('resize', railFade); setTimeout(railFade, 50);
+  S.railFade = railFade;
   $('#pe-download').addEventListener('click', download);
   $('#pe-forms').addEventListener('click', () => { const s = $('#pe-side'); s.hidden = !s.hidden; });
   $('#pe-side-close').addEventListener('click', () => { $('#pe-side').hidden = true; });
