@@ -124,3 +124,20 @@ body.lb-open{overflow:hidden}
 .lb-count{position:absolute;top:30px;left:50%;transform:translateX(-50%);font-size:14px;color:var(--muted)}
 .shots a{cursor:zoom-in}
 @media (max-width:600px){.lightbox{padding:64px 12px}.lb-prev,.lb-next{top:auto;bottom:14px;transform:none}.lb-prev{left:calc(50% - 64px)}.lb-next{right:calc(50% - 64px)}}
+
+/* showreel */
+.reel{padding-top:0;padding-bottom:56px;display:flex;flex-direction:column;gap:14px}
+.reel-frame{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#0b0b0b}
+.reel-play{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;display:block}
+.reel-play img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease,filter .3s ease}
+.reel-btn{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:var(--accent);color:#151515;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 40px rgba(0,0,0,.5),0 0 0 10px rgba(242,106,27,.18);transition:transform .2s ease,box-shadow .2s ease}
+.reel-btn svg{margin-left:4px}
+.reel-play:hover img{transform:scale(1.02);filter:brightness(.85)}
+.reel-play:hover .reel-btn,.reel-play:focus-visible .reel-btn{transform:scale(1.08);box-shadow:0 10px 40px rgba(0,0,0,.5),0 0 0 16px rgba(242,106,27,.22)}
+.reel-play:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.reel-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.reel-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;font-size:15px;color:var(--muted)}
+.reel-meta b{color:var(--text);font-weight:600}
+.reel-meta a{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:600;text-decoration:none}
+.reel-meta a:hover{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:640px){.reel-btn{width:68px;height:68px;margin:-34px 0 0 -34px}.reel-btn svg{width:26px;height:26px}.reel-frame{border-radius:14px}}

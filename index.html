@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/styles.css?v=2">
 <link rel="canonical" href="https://adilmorshed.com/">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Adz Mush","alternateName":["adzmush","adz_mush","Mohammad Adil Morshed","Adil Morshed"],"url":"https://adilmorshed.com/","image":"https://adilmorshed.com/assets/portrait.jpg","jobTitle":"Motion Graphics Designer","worksFor":{"@type":"Organization","name":"WP Manage Ninja","url":"https://wpmanageninja.com/"},"sameAs":["https://github.com/adzmush","https://unsplash.com/@adz_mush","https://www.linkedin.com/in/mohammad-adil-morshed-9baa3517b/","https://www.facebook.com/adil.murshed575/","https://x.com/adz_mush","https://profiles.wordpress.org/adzmush/"]}
@@ -30,6 +30,7 @@
 <nav class="wrap">
 <a href="#top" class="home-link" aria-label="adzmush, back to top"><span class="logo-mark" role="img" aria-label="adzmush"></span></a>
 <div class="nav-links">
+<a href="#showreel">Showreel</a>
 <a href="#about">About</a>
 <a href="#work">Work</a>
 <a href="#contact">Contact</a>
@@ -48,6 +49,19 @@
 <div class="role">Motion Graphics Designer</div>
 <p>Apps, design assets and photos I've made, free to explore and download.</p>
 </div>
+</div>
+</section>
+
+<section id="showreel" class="wrap reel" aria-label="Showreel">
+<div class="reel-frame" data-yt="QaS_V7wOBU0">
+<button type="button" class="reel-play" aria-label="Play my showreel">
+<img src="https://i.ytimg.com/vi/QaS_V7wOBU0/maxresdefault.jpg" alt="Adz Mush showreel 2026" width="1280" height="720" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/QaS_V7wOBU0/hqdefault.jpg'">
+<span class="reel-btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+</button>
+</div>
+<div class="reel-meta">
+<span><b>Showreel 2026</b> · Motion graphics &amp; video editing</span>
+<a href="https://youtu.be/QaS_V7wOBU0" target="_blank" rel="noopener noreferrer">Watch on YouTube<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
 </div>
 </section>
 
@@ -211,6 +225,18 @@
 </footer>
 
 <script>
+document.querySelectorAll('.reel-frame').forEach(function (f) {
+  var b = f.querySelector('.reel-play');
+  b.addEventListener('click', function () {
+    var i = document.createElement('iframe');
+    i.src = 'https://www.youtube-nocookie.com/embed/' + f.dataset.yt + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+    i.title = 'Adz Mush showreel 2026';
+    i.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    i.allowFullscreen = true;
+    f.replaceChild(i, b);
+    i.focus();
+  });
+});
 document.querySelectorAll('.filters button').forEach(function (b) {
   b.addEventListener('click', function () {
     var f = b.dataset.filter;
