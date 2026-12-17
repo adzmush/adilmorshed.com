@@ -141,3 +141,6 @@ body.lb-open{overflow:hidden}
 .reel-meta a{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:600;text-decoration:none}
 .reel-meta a:hover{text-decoration:underline;text-underline-offset:3px}
 @media (max-width:640px){.reel-btn{width:68px;height:68px;margin:-34px 0 0 -34px}.reel-btn svg{width:26px;height:26px}.reel-frame{border-radius:14px}}
+.app-video{padding-bottom:72px;gap:20px}
+.app-video h2{font-size:clamp(44px,5vw,64px);line-height:.95}
+.app-video .reel-meta{margin-top:-6px}
