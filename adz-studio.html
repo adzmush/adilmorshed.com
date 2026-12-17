@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/styles.css?v=2">
 <link rel="canonical" href="https://adilmorshed.com/adz-studio.html">
 <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="192x192">
 <link rel="icon" href="/assets/favicon-48.png" type="image/png" sizes="48x48">
@@ -37,6 +37,19 @@
 <a href="https://github.com/adzmush/adz-studio" class="btn" target="_blank" rel="noopener noreferrer">View on GitHub</a>
 </div>
 <small>Requires macOS 15 or later · Apple or Intel Mac · MIT licence</small>
+</div>
+</section>
+
+<section class="wrap reel app-video" aria-label="Adz Studio video">
+<div class="reel-frame" data-yt="rVK9Z9uev4A" data-title="Adz Studio – Features">
+<button type="button" class="reel-play" aria-label="Play the Adz Studio features video">
+<img src="https://i.ytimg.com/vi/rVK9Z9uev4A/maxresdefault.jpg" alt="Adz Studio features video" width="1280" height="720" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/rVK9Z9uev4A/hqdefault.jpg'">
+<span class="reel-btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+</button>
+</div>
+<div class="reel-meta">
+<span><b>See it in action</b> · Adz Studio features</span>
+<a href="https://youtu.be/rVK9Z9uev4A" target="_blank" rel="noopener noreferrer">Watch on YouTube<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
 </div>
 </section>
 
@@ -81,5 +94,19 @@
 </div>
 </footer>
 <script src="assets/lightbox.js" defer></script>
+<script>
+document.querySelectorAll('.reel-frame').forEach(function (f) {
+  var b = f.querySelector('.reel-play');
+  b.addEventListener('click', function () {
+    var i = document.createElement('iframe');
+    i.src = 'https://www.youtube-nocookie.com/embed/' + f.dataset.yt + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+    i.title = f.dataset.title || 'Video';
+    i.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    i.allowFullscreen = true;
+    f.replaceChild(i, b);
+    i.focus();
+  });
+});
+</script>
 </body>
 </html>
