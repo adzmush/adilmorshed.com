@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=3">
+<link rel="stylesheet" href="assets/styles.css?v=5">
 <link rel="canonical" href="https://adilmorshed.com/">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Adz Mush","alternateName":["adzmush","adz_mush","Mohammad Adil Morshed","Adil Morshed"],"url":"https://adilmorshed.com/","image":"https://adilmorshed.com/assets/portrait.jpg","jobTitle":"Motion Graphics Designer","worksFor":{"@type":"Organization","name":"WP Manage Ninja","url":"https://wpmanageninja.com/"},"sameAs":["https://github.com/adzmush","https://unsplash.com/@adz_mush","https://www.linkedin.com/in/mohammad-adil-morshed-9baa3517b/","https://www.facebook.com/adil.murshed575/","https://x.com/adz_mush","https://profiles.wordpress.org/adzmush/"]}
@@ -39,7 +39,7 @@
 
 <main>
 <section id="top" class="wrap hero">
-<h1>Adz Mush</h1>
+<h1 class="hero-name" aria-label="Adz Mush">Adz Mush</h1>
 <div class="tagline">
 <span>Motion Graphics · Design assets · Photography · Apps</span>
 </div>
@@ -51,7 +51,7 @@
 </div>
 </section>
 
-<section id="showreel" class="wrap reel" aria-label="Showreel">
+<section id="showreel" class="wrap reel" aria-label="Showreel" data-reveal>
 <div class="reel-frame" data-yt="QaS_V7wOBU0">
 <button type="button" class="reel-play" aria-label="Play my showreel">
 <img src="https://i.ytimg.com/vi/QaS_V7wOBU0/maxresdefault.jpg" alt="Adz Mush showreel 2026" width="1280" height="720" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/QaS_V7wOBU0/hqdefault.jpg'">
@@ -64,24 +64,22 @@
 </div>
 </section>
 
-<section id="about" class="wrap about">
-<div class="box hello">
-<div class="photo"><img src="assets/portrait.jpg" alt="Black and white portrait of Adz Mush smiling" width="900" height="900"></div>
-<div class="text">
+<section id="about" class="wrap about bento">
+<div class="tile b-photo" data-reveal><img src="assets/portrait.jpg" alt="Black and white portrait of Adz Mush smiling" width="900" height="900"></div>
+<div class="tile b-hello" data-reveal>
 <h2>Hello<span class="accent">!</span></h2>
 <p>I'm Adz Mush (Adil Morshed), a motion graphics designer based in Bangladesh. Since 2021 I've been making motion graphics at WP Manage Ninja, and before that I worked with One Education. In my own time I build small, free tools for people who make videos, like Adz Studio for Mac and Adz Privacy Blur for Chrome, and I share my photos for free on Unsplash.</p>
 </div>
-</div>
-
-<div class="info">
-<div class="box">
+<div class="tile b-stat hot" data-reveal><span class="num" data-count="5">5</span><span class="plus">+</span><span class="lbl">Years in motion graphics</span></div>
+<div class="tile b-stat" data-reveal><span class="num" data-count="400">400</span><span class="plus">+</span><span class="lbl">Videos made</span></div>
+<div class="tile b-exp" data-reveal>
 <h3>Experience</h3>
 <div class="timeline">
 <div><span class="when">2021 – present</span><span class="what">Motion Graphics Designer</span><a href="https://wpmanageninja.com/" target="_blank" rel="noopener noreferrer">WP Manage Ninja</a></div>
 <div><span class="when">2020 – 2021</span><span class="what">Video Editor</span><a href="https://www.oneeducation.org.uk/" target="_blank" rel="noopener noreferrer">One Education</a></div>
 </div>
 </div>
-<div class="box">
+<div class="tile b-tools" data-reveal>
 <h3>Tools I use</h3>
 <div class="pills">
 <span>Adobe After Effects</span>
@@ -92,7 +90,7 @@
 <span>Codex</span>
 </div>
 </div>
-<div class="box">
+<div class="tile b-skills" data-reveal>
 <h3>Skills</h3>
 <ul>
 <li>Motion graphics &amp; animation</li>
@@ -102,6 +100,13 @@
 <li>AI-assisted workflows</li>
 </ul>
 </div>
+<div class="tile b-brands" data-reveal>
+<div class="brands-head">
+<h3>Videos for</h3>
+<a href="https://wpmanageninja.com/" target="_blank" rel="noopener noreferrer" class="wpmn"><img src="assets/brands/wpmanageninja.png" alt="WP Manage Ninja" width="355" height="84"></a>
+<span class="and">and its products</span>
+</div>
+<div class="marquee"><ul class="track"><li><img src="assets/brands/fluentcrm.png" alt="FluentCRM" width="72" height="72" loading="lazy"><span>FluentCRM</span></li><li><img src="assets/brands/fluentforms.png" alt="Fluent Forms" width="72" height="72" loading="lazy"><span>Fluent Forms</span></li><li><img src="assets/brands/fluentcart.png" alt="FluentCart" width="72" height="72" loading="lazy"><span>FluentCart</span></li><li><img src="assets/brands/fluentboards.png" alt="FluentBoards" width="72" height="72" loading="lazy"><span>FluentBoards</span></li><li><img src="assets/brands/fluentbooking.png" alt="FluentBooking" width="72" height="72" loading="lazy"><span>FluentBooking</span></li><li><img src="assets/brands/fluentplayer.png" alt="FluentPlayer" width="72" height="72" loading="lazy"><span>FluentPlayer</span></li><li><img src="assets/brands/fluentcommunity.png" alt="FluentCommunity" width="72" height="72" loading="lazy"><span>FluentCommunity</span></li><li><img src="assets/brands/ninjatables.png" alt="Ninja Tables" width="72" height="72" loading="lazy"><span>Ninja Tables</span></li><li aria-hidden="true"><img src="assets/brands/fluentcrm.png" alt="" width="72" height="72" loading="lazy"><span>FluentCRM</span></li><li aria-hidden="true"><img src="assets/brands/fluentforms.png" alt="" width="72" height="72" loading="lazy"><span>Fluent Forms</span></li><li aria-hidden="true"><img src="assets/brands/fluentcart.png" alt="" width="72" height="72" loading="lazy"><span>FluentCart</span></li><li aria-hidden="true"><img src="assets/brands/fluentboards.png" alt="" width="72" height="72" loading="lazy"><span>FluentBoards</span></li><li aria-hidden="true"><img src="assets/brands/fluentbooking.png" alt="" width="72" height="72" loading="lazy"><span>FluentBooking</span></li><li aria-hidden="true"><img src="assets/brands/fluentplayer.png" alt="" width="72" height="72" loading="lazy"><span>FluentPlayer</span></li><li aria-hidden="true"><img src="assets/brands/fluentcommunity.png" alt="" width="72" height="72" loading="lazy"><span>FluentCommunity</span></li><li aria-hidden="true"><img src="assets/brands/ninjatables.png" alt="" width="72" height="72" loading="lazy"><span>Ninja Tables</span></li></ul></div>
 </div>
 </section>
 
@@ -224,6 +229,7 @@
 </div>
 </footer>
 
+<script src="assets/motion.js" defer></script>
 <script>
 document.querySelectorAll('.reel-frame').forEach(function (f) {
   var b = f.querySelector('.reel-play');
