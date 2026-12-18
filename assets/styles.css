@@ -287,3 +287,5 @@ html.has-cursor .reel-play:hover .reel-btn{opacity:0;transform:scale(.6)}
 .playhead::before{content:"";position:absolute;left:-6px;top:-8px;border:7px solid transparent;border-top-color:var(--accent)}
 @keyframes ph{from{left:62px}to{left:calc(100% - 18px)}}
 @media (prefers-reduced-motion:reduce){.nf-code::before,.nf-code::after,.playhead{animation:none}}
+.footer-brand{align-items:flex-start}
+.footer-brand img{width:auto;max-width:100%;object-fit:contain}
