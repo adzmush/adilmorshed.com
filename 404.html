@@ -1,6 +1,61 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found — Adz Mush</title><link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/styles.css"><link rel="icon" href="/assets/favicon.png" type="image/png" sizes="192x192">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>This page didn't make the final cut | Adz Mush</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/styles.css?v=7">
+<link rel="icon" href="/assets/favicon.png" type="image/png" sizes="192x192">
 <link rel="icon" href="/assets/favicon-48.png" type="image/png" sizes="48x48">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<style>.logo-mark{-webkit-mask-image:url(/assets/logo-mark.png);mask-image:url(/assets/logo-mark.png)}</style>
 </head>
-<body><main class="wrap hero"><h1>404</h1><p style="font-size:18px;color:#A0A0A0">That page doesn't exist.</p><div class="row"><a href="/" class="btn primary">Go home</a></div></main></body></html>
+<body>
+<header class="site">
+<nav class="wrap">
+<a href="/" class="home-link" aria-label="adzmush home"><span class="logo-mark" role="img" aria-label="adzmush"></span></a>
+<div class="nav-links">
+<a href="/#about">About</a>
+<a href="/#work">Work</a>
+<a href="/#contact">Contact</a>
+</div>
+</nav>
+</header>
+
+<main class="wrap nf">
+<div class="nf-code" data-text="404" aria-hidden="true">404</div>
+<h1>This page didn't make the final cut.</h1>
+<p>It was probably trimmed in the edit. Let's get you back to something that made it into the video.</p>
+
+<div class="tl" aria-hidden="true">
+<div class="tl-ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div>
+<div class="tl-row"><b>V2</b><div class="tl-lane"><span class="clip t" style="left:4%;width:22%">Title</span><span class="clip t" style="left:70%;width:18%">Lower third</span></div></div>
+<div class="tl-row"><b>V1</b><div class="tl-lane"><span class="clip v" style="left:0;width:30%">intro.mp4</span><span class="clip gone" style="left:31%;width:24%">404.mp4 · cut</span><span class="clip v2" style="left:56%;width:44%">home.mp4</span></div></div>
+<div class="tl-row"><b>A1</b><div class="tl-lane"><span class="clip a" style="left:0;width:100%" id="wave"></span></div></div>
+<div class="playhead"></div>
+</div>
+
+<div class="row">
+<a href="/" class="btn primary">Back to home</a>
+<a href="/#showreel" class="btn">Watch my showreel</a>
+</div>
+</main>
+
+<footer class="site simple">
+<div class="wrap">
+<span>© 2026 adzmush</span>
+<span class="local-time" data-localtime>Sylhet, Bangladesh</span>
+<a href="/">Back to home</a>
+</div>
+</footer>
+<script>
+(function () { var w = document.getElementById('wave'); if (!w) return; var h = ''; for (var i = 0; i < 260; i++) { var v = 20 + Math.abs(Math.sin(i * 0.7) * Math.cos(i * 0.23)) * 70; h += '<i style="height:' + v.toFixed(0) + '%"></i>'; } w.innerHTML = h; })();
+</script>
+<script src="/assets/fun.js" defer></script>
+</body>
+</html>
