@@ -57,39 +57,6 @@
     }, 2600);
   }
 
-  /* 2. Custom cursor (mouse only) */
-  if (fine) {
-    root.classList.add('has-cursor');
-    var cur = document.createElement('div'); cur.className = 'cur'; cur.setAttribute('aria-hidden', 'true');
-    cur.innerHTML = '<span class="cur-label"></span>'; document.body.appendChild(cur);
-    var label = cur.firstChild; var x = -100, y = -100, tx = x, ty = y, seen = false, running = false;
-    var loop = function () {
-      var k = reduce ? 1 : 0.3; x += (tx - x) * k; y += (ty - y) * k;
-      cur.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
-      if (Math.abs(tx - x) > 0.1 || Math.abs(ty - y) > 0.1) requestAnimationFrame(loop); else running = false;
-    };
-    document.addEventListener('pointermove', function (e) {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
-      tx = e.clientX; ty = e.clientY;
-      if (!seen) { x = tx; y = ty; seen = true; }
-      cur.classList.add('on');
-      if (!running) { running = true; requestAnimationFrame(loop); }
-      var t = e.target.closest ? e.target.closest('.reel-play, .card .cover a, input, select, textarea, a, button, label, [role="button"]') : null;
-      var mode = '', text = '';
-      if (t) {
-        if (t.matches('.reel-play')) { mode = 'big'; text = 'Play'; }
-        else if (t.matches('.card .cover a')) { mode = 'big'; text = 'View'; }
-        else if (t.matches('input, select, textarea')) mode = 'hide';
-        else mode = 'link';
-      }
-      if (cur.dataset.mode !== mode) { cur.dataset.mode = mode; label.textContent = text; }
-    });
-    document.addEventListener('mouseout', function (e) { if (!e.relatedTarget || e.relatedTarget.tagName === 'IFRAME') cur.classList.remove('on'); });
-    window.addEventListener('blur', function () { cur.classList.remove('on'); });
-    document.addEventListener('pointerdown', function () { cur.classList.add('down'); });
-    document.addEventListener('pointerup', function () { cur.classList.remove('down'); });
-  }
-
   /* 6. Easter egg: type "adz" (or tap the logo 5 times on a phone) */
   var buf = '';
   document.addEventListener('keydown', function (e) {
