@@ -211,7 +211,7 @@ html.motion [data-reveal].in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){
 html.motion .hero-name .ch,html.motion .tagline,html.motion .intro,html.motion [data-reveal]{animation:none!important;transform:none!important;opacity:1!important;transition:none!important}
 html.motion .hero-name .echo{display:none}
-.track{animation:none;flex-wrap:wrap;width:auto}
+.track{animation:none}.marquee{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
 .track li[aria-hidden]{display:none}
 .card:hover,.btn:hover,.track li:hover img{transform:none}
 }
@@ -219,3 +219,14 @@ html.motion .hero-name .echo{display:none}
 .tile ul:not(.track){margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:16px;line-height:1.4;color:var(--soft)}
 .tile .pills span{font-size:14.5px}
 .b-photo{padding:0!important}
+/* brands strip: one balanced row */
+.b-brands{align-items:center;gap:0;padding:20px 28px}
+.brands-head{flex-direction:row;align-items:center;gap:20px;padding-right:28px;margin-right:28px;border-right:1px solid var(--line);align-self:stretch}
+.brands-head h3{margin:0;font-size:13px;letter-spacing:.12em;line-height:1;white-space:nowrap}
+.brands-head .wpmn{display:flex;align-items:center}
+.brands-head .wpmn img{height:38px}
+@media (max-width:640px){
+.b-brands{flex-direction:column;align-items:stretch;gap:16px;padding:20px}
+.brands-head{justify-content:space-between;padding:0 0 16px;margin:0;border-right:0;border-bottom:1px solid var(--line)}
+.brands-head .wpmn img{height:32px}
+}
